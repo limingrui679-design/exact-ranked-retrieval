@@ -102,10 +102,31 @@ void random_corpora() {
     }
 }
 
+void search_index_layouts() {
+    std::vector<Record> docs{{7, "sleep memory"}, {12, "memory"}, {30, "sleep"}};
+    Index complete(docs);
+    Index compact(docs, false);
+    auto all = complete.prepare("memory sleep");
+    auto lean = compact.prepare("memory sleep");
+    for (const auto* term : lean) require(term->block_upper.empty(), "unused block bounds allocated");
+    for (const auto* term : all) require(term->block_upper.size() == 1, "missing bounds");
+    const auto expected = complete.exhaustive(all, 3).hits;
+    same(compact.dense(lean, 3).hits, expected);
+    same(compact.wand(lean, 3).hits, expected);
+    same(compact.exhaustive(lean, 3).hits, expected);
+    try {
+        compact.block_max(lean, 3);
+    } catch (const std::logic_error&) {
+        return;
+    }
+    throw std::runtime_error("block-max query accepted an index without bounds");
+}
+
 int main() {
     try {
         boundaries();
         actual_skips();
+        search_index_layouts();
         random_corpora();
         std::cout << "Boundary, admissible-pruning and 5,625 seeded random top-k comparisons passed.\n";
     } catch (const std::exception& error) {

@@ -105,6 +105,7 @@ class Index {
     static constexpr std::size_t block_size = 64;
     std::vector<Id> ids_;
     std::unordered_map<std::string, Term> terms_;
+    bool has_block_bounds_;
 
     struct Cursor {
         const Term* term;
@@ -119,7 +120,8 @@ class Index {
     };
 
 public:
-    explicit Index(std::vector<Record> docs) {
+    explicit Index(std::vector<Record> docs, bool build_block_bounds = true)
+        : has_block_bounds_(build_block_bounds) {
         if (docs.empty()) throw std::invalid_argument("Empty corpus");
         std::sort(docs.begin(), docs.end(),
                   [](const Record& a, const Record& b) { return a.first < b.first; });
@@ -144,15 +146,17 @@ public:
         for (auto& [word, term] : terms_) {
             auto df = term.postings.size();
             double idf = std::log1p((docs.size() - df + 0.5) / (df + 0.5));
-            term.block_upper.assign(blocks, 0);
+            if (has_block_bounds_) term.block_upper.assign(blocks, 0);
             for (auto& posting : term.postings) {
                 double tf = static_cast<double>(posting.impact);
                 double norm = 1 - b + b * lengths[posting.doc] / mean_length;
                 double impact = 1e6 * idf * tf * (k1 + 1) / (tf + k1 * norm);
                 posting.impact = static_cast<Score>(std::floor(impact + 0.5));
                 term.upper = std::max(term.upper, posting.impact);
-                auto& bound = term.block_upper[posting.doc / block_size];
-                bound = std::max(bound, posting.impact);
+                if (has_block_bounds_) {
+                    auto& bound = term.block_upper[posting.doc / block_size];
+                    bound = std::max(bound, posting.impact);
+                }
             }
             // DF above counts the complete corpus. A rounded zero impact can
             // then be discarded because this engine retains strictly positive hits.
@@ -250,6 +254,8 @@ public:
     }
 
     Result block_max(const Query& query, std::size_t k) const {
+        if (!has_block_bounds_)
+            throw std::logic_error("Block-max search requires block bounds at construction");
         Work work;
         TopK top(k);
         if (query.empty()) return {{}, work};

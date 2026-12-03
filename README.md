@@ -13,7 +13,13 @@ make build/retrieve
 python3 tools/search.py "sleep duration memory" --limit 5
 ```
 
-The command looks up titles from the original corpus. Scores use lexical matches in the title and abstract. The corpus and the search program each fit in a local checkout.
+Run the client without query words to search repeatedly in a terminal. To send one query per line and return paper IDs, original titles and integer scores, use:
+
+```sh
+printf 'sleep duration memory\nexercise cognition\n' | python3 tools/search.py --jsonl -k 3
+```
+
+The client builds one index per process. Every query runs the dense accumulator by default. Choose another exact implementation with `--method wand`, `--method block_max` or `--method exhaustive`. Only the block method allocates per-term block maxima. For 35,734 terms and 81 blocks, the other methods avoid 2,894,454 eight-byte entries (22.1 MiB of table payload). The returned scores use lexical matches in the title and abstract.
 
 ## What the engine does
 
@@ -45,11 +51,14 @@ The timed run used an Apple M4 and Apple Clang 21, with a shared warm index and 
 
 The dense method wins at both the median and the 95th percentile despite adding more posting scores. For this 5,183-document index, score additions alone would have led to the wrong choice of execution strategy. [Per-query measurements](results/latency-by-query.tsv) · [Timing harness](src/timing.cpp)
 
+**End-to-end search.** A separate experiment sent 12 evenly spaced benchmark queries through the public Python client. With the same dense scorer, 12 separate invocations took 10.48 seconds per workload at the median across four runs. Sending the same queries through one process took 0.83 seconds. This includes Python startup, unpacking the corpus, building the index, looking up titles and writing JSON. The 120 document IDs and integer scores matched the independent scorer on every run. [Trial times and query IDs](results/session-timing.json)
+
 ## Verify and reproduce
 
 ```sh
 make verify
 make timing
+make session-timing
 ```
 
 Verification checks the data, runs adversarial and random small-corpus tests, rebuilds an exhaustive index independently in Python, and audits IDs, scores, counters and relevance metrics at k = 1, 10 and 100. The relevance file is supplied only to the evaluator. `make timing` writes fresh, machine-specific measurements under `build/timing-results/`. [Evaluation protocol](PROTOCOL.md) · [Rebuilding the data](data/README.md)

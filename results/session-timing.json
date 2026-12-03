@@ -1,0 +1,67 @@
+{
+  "system": "Darwin",
+  "architecture": "arm64",
+  "query_ids": [
+    1,
+    128,
+    230,
+    343,
+    502,
+    577,
+    702,
+    811,
+    913,
+    1088,
+    1199,
+    1282
+  ],
+  "limit": 10,
+  "method": "dense",
+  "trials": [
+    {
+      "trial": 1,
+      "mode": "one_process_per_query",
+      "seconds": 10.208642
+    },
+    {
+      "trial": 1,
+      "mode": "one_shared_process",
+      "seconds": 0.863416
+    },
+    {
+      "trial": 2,
+      "mode": "one_shared_process",
+      "seconds": 0.718076
+    },
+    {
+      "trial": 2,
+      "mode": "one_process_per_query",
+      "seconds": 9.172741
+    },
+    {
+      "trial": 3,
+      "mode": "one_process_per_query",
+      "seconds": 11.188515
+    },
+    {
+      "trial": 3,
+      "mode": "one_shared_process",
+      "seconds": 0.844547
+    },
+    {
+      "trial": 4,
+      "mode": "one_shared_process",
+      "seconds": 0.824846
+    },
+    {
+      "trial": 4,
+      "mode": "one_process_per_query",
+      "seconds": 10.755656
+    }
+  ],
+  "median_seconds_per_workload": {
+    "one_shared_process": 0.8346965,
+    "one_process_per_query": 10.482149
+  },
+  "all_ranked_ids_and_integer_scores_match_oracle": true
+}

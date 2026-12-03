@@ -2,7 +2,7 @@ CXX ?= c++
 CXXFLAGS ?= -O3 -std=c++17 -Wall -Wextra -Wpedantic
 PYTHON ?= python3
 
-.PHONY: verify timing sanitize
+.PHONY: verify timing session-timing sanitize
 build/retrieve: src/main.cpp src/engine.hpp
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) src/main.cpp -o $@
@@ -23,6 +23,9 @@ verify: build/retrieve build/test-engine
 
 timing: build/timing
 	$(PYTHON) tools/latency.py --compiler "$(CXX)"
+
+session-timing: build/retrieve
+	$(PYTHON) tools/session_timing.py
 
 sanitize: tests/test_engine.cpp src/engine.hpp
 	@mkdir -p build

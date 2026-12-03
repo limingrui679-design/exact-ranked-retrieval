@@ -16,3 +16,9 @@ Use BM25 with k1 = 1.2 and b = 0.75. IDF is log(1 + (N − df + 0.5)/(df + 0.5))
 4. For timing, load one shared in-memory index, warm up, rotate method order across queries and repeats, time individual queries without file I/O and consume the results. Report the median and 95th-percentile of per-query median durations, the machine and the compiler. These are observations on the benchmark host. Rankings and work counters are the deterministic checks.
 
 Before collecting timings, add a second exhaustive baseline with a contiguous document-score array. This isolates the effect of a faster accumulation layout from the effect of pruning. Include both exhaustive variants in exactness and work checks alongside WAND and block bounds.
+
+## Public search client follow-up
+
+Use the method with the lowest observed median warm ranking latency (dense) as the default on this shipped corpus. A session constructs one in-memory index for its stream of queries. Exercise all four selectable methods and check all 300 judged queries via the public default client against the stored independent top-ten scores.
+
+Measure end-to-end processes separately from the original in-memory ranking timings. Take every 25th row of the 300-query test file to obtain 12 fixed inputs. Use the dense scorer and top ten for both arms. Start 12 fresh clients in one arm and send all 12 queries to one client in the other. Alternate arm order over four paired runs on the same host. Time from process invocation through receipt of the JSON; check exact result IDs and integer scores against the independent scorer after stopping the timer.
