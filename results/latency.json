@@ -1,0 +1,33 @@
+{
+  "system": "Darwin",
+  "system_release": "25.5.0",
+  "architecture": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "repeats_per_query": 12,
+  "warmup_passes": 1,
+  "k": 10,
+  "statistic": "Distribution across queries of median single-query durations; nearest-rank p95.",
+  "methods": {
+    "exhaustive": {
+      "median_us": 633.657,
+      "p95_us": 956.25,
+      "queries": 300
+    },
+    "dense": {
+      "median_us": 49.823,
+      "p95_us": 83.52,
+      "queries": 300
+    },
+    "wand": {
+      "median_us": 304.365,
+      "p95_us": 1382.708,
+      "queries": 300
+    },
+    "block_max": {
+      "median_us": 91.719,
+      "p95_us": 217.0,
+      "queries": 300
+    }
+  },
+  "cpu": "Apple M4"
+}

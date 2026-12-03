@@ -1,0 +1,115 @@
+#include "../src/engine.hpp"
+
+#include <iostream>
+#include <random>
+
+using retrieval::Hit;
+using retrieval::Index;
+using retrieval::Query;
+using retrieval::Record;
+using retrieval::Result;
+
+void require(bool condition, const std::string& message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+void same(const std::vector<Hit>& a, const std::vector<Hit>& b) {
+    require(a.size() == b.size(), "different hit counts");
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        require(a[i].score == b[i].score && a[i].doc_id == b[i].doc_id, "different ranked hit");
+        require(a[i].score > 0, "non-positive ranked hit");
+        if (i) require(retrieval::Better{}(a[i-1], a[i]), "invalid ranking order");
+    }
+}
+
+void compare(const Index& index, const Query& query, std::size_t k) {
+    const auto reference = index.exhaustive(query, k);
+    for (const auto& result : {index.dense(query,k), index.wand(query,k), index.block_max(query,k)}) {
+        same(reference.hits, result.hits);
+        require(result.work.candidates_scored <= reference.work.candidates_scored,
+                "extra candidate");
+        require(result.work.posting_scores_added <= reference.work.posting_scores_added,
+                "extra posting addition");
+    }
+}
+
+void boundaries() {
+    // All document lengths are equal. "a" has tf=2 in doc 90; "b" has
+    // tf=1 in doc 2. Verify rounding of EACH impact before summing.
+    Index fixed({{90, "A a"}, {2, "a b"}, {17, "b b"}});
+    auto ranked = fixed.exhaustive(fixed.prepare("a a B no_such_term"), 8);
+    const auto one = static_cast<retrieval::Score>(std::floor(1e6 * std::log1p(1.5/2.5) + 0.5));
+    const auto two = static_cast<retrieval::Score>(std::floor(1e6 * std::log1p(1.5/2.5) * 4.4/3.2 + 0.5));
+    same(ranked.hits, {{2, 2*one}, {17, two}, {90, two}});
+    compare(fixed, fixed.prepare("A a b b unmatched"), 100);
+    compare(fixed, fixed.prepare(""), 1);
+    compare(fixed, fixed.prepare("not-a-known-token"), 100);
+    Index empty_docs({{1, ""},{9, ""}});
+    compare(empty_docs, empty_docs.prepare("x"), 2);
+
+    std::vector<Record> tied;
+    for (int i = 129; i >= 0; --i) tied.emplace_back(7*i + 3, "t");
+    Index index(tied);
+    auto query = index.prepare("t");
+    auto a = index.wand(query, 1);
+    auto b = index.block_max(query, 1);
+    compare(index, query, 1);
+    require(a.hits.front().doc_id == 3, "wrong tie-break");
+    require(a.work.candidates_scored == 130, "equal WAND bound pruned");
+    require(b.work.blocks_checked == 3 && !b.work.blocks_skipped, "equal block bound pruned");
+    require(b.work.candidates_scored == 130, "block position mapped to a raw document ID");
+}
+
+void actual_skips() {
+    // A high-scoring early match makes many subsequently seen common-term
+    // documents safely skippable; rare and common lists meet again at the end.
+    std::vector<Record> corpus;
+    for (int i = 0; i < 257; ++i) {
+        std::string text = "common";
+        if (i == 0 || i == 256) text = "common rare rare important";
+        corpus.emplace_back(997*i + 29, text);
+    }
+    Index index(corpus);
+    auto query = index.prepare("important common rare");
+    compare(index, query, 1);
+    auto w = index.wand(query, 1);
+    auto b = index.block_max(query, 1);
+    require(w.work.seek_calls > 0 && w.work.posting_scores_added < 100, "WAND missed long skip");
+    require(b.work.blocks_skipped == 3, "wrong number of block skips");
+}
+
+void random_corpora() {
+    std::mt19937 rng(749721);
+    for (unsigned sample = 0; sample < 45; ++sample) {
+        std::vector<Record> corpus;
+        unsigned size = 1 + rng() % 170;
+        for (unsigned i = 0; i < size; ++i) {
+            std::string text;
+            unsigned length = rng() % 25;
+            for (unsigned w = 0; w < length; ++w)
+                text += std::to_string(rng() % 25) + " ";
+            corpus.emplace_back(117 * i + sample, text);
+        }
+        std::shuffle(corpus.begin(), corpus.end(), rng);
+        Index index(std::move(corpus));
+        for (unsigned q = 0; q < 25; ++q) {
+            std::string text;
+            unsigned n = rng() % 15;
+            for (unsigned j = 0; j < n; ++j) text += std::to_string(rng() % 34) + " ";
+            auto query = index.prepare(text);
+            for (unsigned k : {1, 3, 10, 100, 300}) compare(index, query, k);
+        }
+    }
+}
+
+int main() {
+    try {
+        boundaries();
+        actual_skips();
+        random_corpora();
+        std::cout << "Boundary, admissible-pruning and 5,625 seeded random top-k comparisons passed.\n";
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
