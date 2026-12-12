@@ -470,9 +470,6 @@ input:focus-visible {
     gap: 10px;
     font-size: 12px;
   }
-  nav a:first-child {
-    display: none;
-  }
   .hero {
     padding-top: 38px;
   }
@@ -517,5 +514,31 @@ input:focus-visible {
   * {
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+}
+
+@media (max-width: 510px) {
+  header {
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding-block: 12px;
+  }
+  nav {
+    gap: 20px;
+    font-size: 0.9rem;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  .brand {
+    white-space: nowrap;
+  }
+  h1 {
+    letter-spacing: -0.038em;
+    line-height: 1.02;
+    font-size: clamp(2.55rem, 12vw, 3.6rem);
   }
 }
