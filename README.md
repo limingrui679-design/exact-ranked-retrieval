@@ -1,5 +1,18 @@
 # Exact Ranked Retrieval
 
+**[Live Demo · Paper search](https://ranked-retrieval.limingrui2.chatgpt.site/#papers)**  ·  [Source](product/public/)  ·  [Architecture & walkthrough](product/README.md)  ·  [Test runs](https://github.com/limingrui679-design/exact-ranked-retrieval/actions/workflows/product.yml)
+
+Run a query across five exact rankers. Inspect the score contributions and the work each algorithm skips.
+
+<details>
+<summary>Preview on desktop and mobile</summary>
+
+[![Exact Ranked Retrieval · Paper search on desktop](product/screens/desktop.png)](https://ranked-retrieval.limingrui2.chatgpt.site/#papers)
+
+[Mobile view](product/screens/mobile.png) · [Reproduce these results](product/README.md#verification)
+
+</details>
+
 Can an index skip most scoring work and still find exactly the same papers? Five C++17 execution strategies answer 300 SciFact claims against 5,183 papers. An independent Python scorer verifies every returned document ID, rank and integer BM25 score at k = 1, 10 and 100.
 
 [**Explore the benchmark →**](https://limingrui679-design.github.io/exact-ranked-retrieval/) · [Search the corpus locally](#search-the-corpus) · [Evaluation protocol](PROTOCOL.md)

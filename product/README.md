@@ -1,0 +1,76 @@
+# Exact Ranked Retrieval · Interactive edition
+
+[Paper search](https://ranked-retrieval.limingrui2.chatgpt.site/#papers)  ·  [Vector search](https://ranked-retrieval.limingrui2.chatgpt.site/#graph)
+
+Run a query across five exact rankers. Inspect the score contributions and the work each algorithm skips.
+
+[![Paper search · desktop screenshot](screens/desktop.png)](https://ranked-retrieval.limingrui2.chatgpt.site/#papers)
+
+## Try it
+
+Search for `sleep duration memory` in SciFact. Inspect a hit and sum its term scores, then follow a block bound and the current top-k threshold. Switch to NFCorpus to see whether the work saved by a ranker carries over.
+
+Paper search scores the local indexes in the browser. Vector search recomputes stopping decisions on recorded paths. Timings are available only for measured configurations.
+
+<details>
+<summary>Mobile view</summary>
+
+<a href="https://ranked-retrieval.limingrui2.chatgpt.site/#papers"><img src="screens/mobile.png" alt="Paper search on a phone" width="315"></a>
+
+</details>
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A["SciFact and NFCorpus indexes"] --> B["Build active postings"]
+  B --> C["Score in C++ WebAssembly or JavaScript"]
+  C --> D["Compare ranked IDs and work counters"]
+  D --> E["Save locally, compare runs or export JSON"]
+```
+
+| Component | Responsibility |
+| --- | --- |
+| [Release manifest](release.json) | Maps each experiment to its research revision and records SHA-256 for every publicly served file. |
+| [Engine](public/search.js) | Runs the calculations used in the experiment. |
+| [Screen logic](public/app.js) | Maps input and scenario selections to the results shown on screen. |
+| [Browser controls](public/studio.js) | Handles navigation, reset, local run history, comparisons, source links and export. |
+| [Interaction tests](exercise.cjs) | Exercises this product’s controls and checks exported values. |
+
+Open the [entry view](https://ranked-retrieval.limingrui2.chatgpt.site/#papers) and change one setting. Use **Save** to keep a run in this browser, then **Compare** to inspect a second configuration. **Export report** downloads settings, results and research revisions. The header’s **GitHub** link follows the active experiment.
+
+The two views share navigation and report export. Text queries use local indexes, while vector search replays recorded SIFT1M paths. The [companion repository](https://github.com/limingrui679-design/adaptive-graph-search/tree/main/product) carries the same runnable files. Its [direct link](https://ranked-retrieval.limingrui2.chatgpt.site/#graph) opens the other experiment. Compare `release.json` across both repositories when updating this site.
+
+## Verification
+
+The suite checks 9,345 ranked lists **per backend** against a separate Python scorer and native work counters. Five graph traces each have two adaptive settings and three fixed budgets. A restrictive browser policy also exercises the JavaScript fallback.
+
+[Text parity](verify.mjs) · [Graph replay](verify-graph.mjs) · [WebAssembly fallback](verify-browser.cjs) · [Technical notes](METHODS.md) · [Browser checks](browser.cjs) · [GitHub Actions](https://github.com/limingrui679-design/exact-ranked-retrieval/actions/workflows/product.yml)
+
+From the repository root, start the app with the Python standard library. Serve the public directory only.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory product/public
+```
+
+Open [the local experiment](http://127.0.0.1:8080/#papers). The static site runs without an application server. For verification use Node.js 22 or later and Chrome in a separate terminal.
+
+```sh
+cd product
+npm test
+npm ci --ignore-scripts --no-audit --no-fund
+npm run test:browser
+```
+
+`npm test` works offline with the checked-in references. Browser tests launch a temporary loopback server, check five widths from 320 to 1,440 pixels and open each tab in a fresh 414-pixel context. They exercise exports, saved runs and repository links. The [workflow](../.github/workflows/product.yml) runs on pull requests and pushes to `main`. Run `npm run verify:live` after deployment to repeat the browser checks and compare every published file with this snapshot.
+
+## Rebuild the research inputs
+
+The full release is already in [public/](public/). To regenerate research data, run `python3 restore.py` from this directory in a clean working copy. It checks out the revisions below into the ignored `.inputs/` directory, using the local Git object store when possible. Additional repositories or missing revisions require access to GitHub.
+
+- [exact-ranked-retrieval at `1961741e`](https://github.com/limingrui679-design/exact-ranked-retrieval/tree/1961741e742c281fbf1a119f872677ffb8ed2488)
+- [adaptive-graph-search at `71a59c4f`](https://github.com/limingrui679-design/adaptive-graph-search/tree/71a59c4f4baa8dd8b70f267f4c78efcd751f4ae4)
+
+Use Python 3.11+, NumPy, h5py, SciPy and clang++. Follow [the reconstruction instructions](METHODS.md#reproduce) for the two indexes, native scorer, WebAssembly kernel and SIFT1M paths. Only a full graph reconstruction requires the large SIFT1M download.
+
+Review any regenerated data and reference changes before running `npm run record`. Rerun both local checks before publishing the contents of `public/`. The checksum file identifies the release under test. Updating it does not publish a site.
