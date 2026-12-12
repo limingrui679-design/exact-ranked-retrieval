@@ -9,23 +9,28 @@
   "statistic": "Distribution across queries of median single-query durations; nearest-rank p95.",
   "methods": {
     "exhaustive": {
-      "median_us": 633.657,
-      "p95_us": 956.25,
+      "median_us": 403.906,
+      "p95_us": 523.458,
       "queries": 300
     },
     "dense": {
-      "median_us": 49.823,
-      "p95_us": 83.52,
+      "median_us": 29.76,
+      "p95_us": 43.021,
       "queries": 300
     },
     "wand": {
-      "median_us": 304.365,
-      "p95_us": 1382.708,
+      "median_us": 212.604,
+      "p95_us": 771.875,
       "queries": 300
     },
     "block_max": {
-      "median_us": 91.719,
-      "p95_us": 217.0,
+      "median_us": 76.843,
+      "p95_us": 148.916,
+      "queries": 300
+    },
+    "best_first": {
+      "median_us": 84.865,
+      "p95_us": 185.458,
       "queries": 300
     }
   },

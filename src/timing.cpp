@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
         for (const auto& record : queries) prepared.push_back(index.prepare(record.second));
 
         constexpr std::size_t repeats = 12;
-        constexpr std::array<const char*, 4> names = {"exhaustive", "dense", "wand", "block_max"};
+        constexpr std::array<const char*, 5> names = {"exhaustive", "dense", "wand", "block_max", "best_first"};
         using Samples = std::array<std::array<std::int64_t, repeats>, names.size()>;
         std::vector<Samples> times(queries.size());
         std::uint64_t checksum = 0;
@@ -38,7 +38,8 @@ int main(int argc, char** argv) {
                     auto result = method == 0 ? index.exhaustive(prepared[q], 10)
                                 : method == 1 ? index.dense(prepared[q], 10)
                                 : method == 2 ? index.wand(prepared[q], 10)
-                                              : index.block_max(prepared[q], 10);
+                                              : method == 3 ? index.block_max(prepared[q], 10)
+                                              : index.best_first(prepared[q], 10);
                     const auto end = Clock::now();
                     if (pass >= 0) {
                         times[q][method][pass] = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();

@@ -49,7 +49,7 @@ class PublicClientTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             docs = Path(folder) / "docs.tsv"
             docs.write_text("42\tsleep\n11\tsleep\n97\tmemory\n")
-            for name in ("dense", "wand", "exhaustive", "block_max"):
+            for name in ("dense", "wand", "exhaustive", "block_max", "best_first"):
                 with (
                     self.subTest(name=name),
                     subprocess.Popen(

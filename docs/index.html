@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102526" />
+    <title>Exact Ranked Retrieval · SciFact benchmark</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to results</a>
+    <header>
+      <a class="brand" href="#main"
+        ><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Exact
+        Ranked Retrieval</a
+      >
+      <nav>
+        <a href="#queries">Query explorer</a
+        ><a href="https://github.com/limingrui679-design/exact-ranked-retrieval"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="intro">
+          <p class="label">INFORMATION RETRIEVAL / SCIFACT</p>
+          <h1>What can a search engine <em>skip?</em></h1>
+          <p class="standfirst">
+            Five C++ algorithms return the same ranked scientific papers.
+            Compare how much scoring each one needs to get there.
+          </p>
+          <a class="cta" href="#queries">Explore a query <span>↓</span></a>
+        </div>
+        <div class="figure">
+          <div class="figure-head">
+            <div>
+              <p class="label">WORK PER BENCHMARK</p>
+              <h2>Posting scores added</h2>
+            </div>
+            <fieldset id="cutoffs">
+              <legend>Ranking depth</legend>
+              <label
+                ><input type="radio" name="k" value="1" /><span>1</span></label
+              ><label
+                ><input type="radio" name="k" value="10" checked /><span
+                  >10</span
+                ></label
+              ><label
+                ><input type="radio" name="k" value="100" /><span
+                  >100</span
+                ></label
+              >
+            </fieldset>
+          </div>
+          <div id="bars" aria-live="polite">Loading measured work…</div>
+          <p class="chart-note" id="reading"></p>
+        </div>
+      </section>
+      <div class="strip">
+        <div><b>5,183</b><span>Scientific papers</span></div>
+        <div><b>300</b><span>Judged claims</span></div>
+        <div><b>4,500</b><span>Rankings verified</span></div>
+      </div>
+      <section class="latency">
+        <div>
+          <p class="label">WARM INDEX / TOP TEN</p>
+          <h2>Time to retrieve</h2>
+          <p id="host"></p>
+        </div>
+        <div class="timings">
+          <table>
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Median</th>
+                <th>95th percentile</th>
+              </tr>
+            </thead>
+            <tbody id="times"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="queries">
+        <div class="section-heading">
+          <div>
+            <p class="label">RANKED RESULTS / TOP TEN</p>
+            <h2>Trace a claim</h2>
+          </div>
+          <p>
+            Explore the 300 benchmark claims. Each entry shows the exact ranking
+            shared by all five methods.
+          </p>
+        </div>
+        <div class="explorer">
+          <div class="picker">
+            <label for="filter">Filter claims</label
+            ><input
+              id="filter"
+              type="search"
+              placeholder="Type a keyword or claim ID"
+            />
+            <p id="match-count" role="status"></p>
+            <div id="claim-list" aria-label="Matching claims"></div>
+          </div>
+          <article class="papers">
+            <p class="label" id="current">SELECT A CLAIM</p>
+            <h3 id="claim-title"></h3>
+            <p class="legend">
+              ✓ denotes a paper marked relevant by SciFact annotators.
+            </p>
+            <ol id="hits"></ol>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>SciFact · BEIR · BM25</span
+      ><a
+        href="https://github.com/limingrui679-design/exact-ranked-retrieval/blob/main/data/README.md"
+        >Data credits</a
+      ><a
+        href="https://github.com/limingrui679-design/exact-ranked-retrieval/blob/main/PROTOCOL.md"
+        >Evaluation protocol</a
+      >
+    </footer>
+    <noscript
+      >This interactive benchmark requires JavaScript. The same data are
+      available in the repository’s results directory.</noscript
+    >
+  </body>
+</html>

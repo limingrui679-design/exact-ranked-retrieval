@@ -20,6 +20,7 @@ verify: build/retrieve build/test-engine
 	$(PYTHON) -m unittest discover -s tests
 	$(PYTHON) tools/prepare.py
 	$(PYTHON) tools/audit.py --engine build/retrieve
+	$(PYTHON) tools/site_data.py --check
 
 timing: build/timing
 	$(PYTHON) tools/latency.py --compiler "$(CXX)"

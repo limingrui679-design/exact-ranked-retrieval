@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-METHODS = ("exhaustive", "dense", "wand", "block_max")
+METHODS = ("exhaustive", "dense", "wand", "block_max", "best_first")
 CUTOFFS = (1, 10, 100)
 COUNTERS = (
     "candidates_scored",
@@ -165,7 +165,7 @@ def validate_outputs(rank_rows, work_rows, k, reference, query_ids):
                 not any(counts[x] for x in COUNTERS[2:]),
                 "unexpected exhaustive overhead",
             )
-        if method != "block_max":
+        if method not in {"block_max", "best_first"}:
             require(
                 counts["blocks_checked"] == counts["blocks_skipped"] == 0,
                 "unexpected block counts",
@@ -341,7 +341,7 @@ def main():
     args = parser.parse_args()
     run(args.data_dir, args.results_dir, args.engine, args.write)
     print(
-        "Verified all four methods against the integer-score oracle at k=1, 10 and 100."
+        "Verified all five methods against the integer-score oracle at k=1, 10 and 100."
     )
 
 

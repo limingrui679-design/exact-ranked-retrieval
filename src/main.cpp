@@ -4,6 +4,7 @@
 
 using SearchMethod = retrieval::Result (retrieval::Index::*)(const retrieval::Query&, std::size_t) const;
 const std::map<std::string, SearchMethod> methods = {
+    {"best_first", &retrieval::Index::best_first},
     {"dense", &retrieval::Index::dense},
     {"exhaustive", &retrieval::Index::exhaustive},
     {"wand", &retrieval::Index::wand},
@@ -15,7 +16,7 @@ const std::map<std::string, SearchMethod> methods = {
 int serve(const std::string& corpus, const std::string& method, std::size_t k) {
     auto it = methods.find(method);
     if (it == methods.end()) throw std::invalid_argument("Unknown search method: " + method);
-    const retrieval::Index index(retrieval::read_tsv(corpus), method == "block_max");
+    const retrieval::Index index(retrieval::read_tsv(corpus), method == "block_max" || method == "best_first");
     std::string line;
     while (std::getline(std::cin, line)) {
         const auto result = (index.*it->second)(index.prepare(line), k);
@@ -78,6 +79,7 @@ int main(int argc, char** argv) {
             output("exhaustive", index.exhaustive(query, k));
             output("dense", index.dense(query, k));
             output("wand", index.wand(query, k));
+            output("best_first", index.best_first(query, k));
             output("block_max", index.block_max(query, k));
         }
         rankings.close();

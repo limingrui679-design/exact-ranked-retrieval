@@ -12,7 +12,7 @@ from pathlib import Path
 from prepare import tokens
 
 ROOT = Path(__file__).resolve().parents[1]
-METHODS = ("dense", "wand", "block_max", "exhaustive")
+METHODS = ("dense", "wand", "block_max", "exhaustive", "best_first")
 
 
 def queries(words, interactive):

@@ -253,47 +253,81 @@ public:
         return {top.sorted(), work};
     }
 
-    Result block_max(const Query& query, std::size_t k) const {
+private:
+    Score block_bound(const Query& query, std::size_t block, Work& work) const {
+        Score bound = 0;
+        ++work.blocks_checked;
+        for (const auto* term : query) {
+            bound += term->block_upper[block];
+            ++work.bound_checks;
+        }
+        return bound;
+    }
+
+    void score_block(const Query& query, std::size_t block, TopK& top, Work& work) const {
+        const auto lo = block * block_size;
+        const auto end = std::min(lo + block_size, ids_.size());
+        std::array<Score, block_size> scores{};
+        std::array<bool, block_size> matches{};
+        for (const auto* term : query) {
+            if (!term->block_upper[block]) continue;
+            ++work.seek_calls;
+            auto it = std::lower_bound(term->postings.begin(), term->postings.end(), lo,
+                [](const Posting& p, std::size_t d) { return p.doc < d; });
+            for (; it != term->postings.end() && it->doc < end; ++it) {
+                const auto offset = it->doc - lo;
+                scores[offset] += it->impact;
+                matches[offset] = true;
+                ++work.posting_scores_added;
+            }
+        }
+        for (std::size_t offset = 0; offset < end - lo; ++offset) {
+            if (matches[offset]) {
+                ++work.candidates_scored;
+                top.offer({ids_[lo + offset], scores[offset]});
+            }
+        }
+    }
+
+public:
+    Result block_search(const Query& query, std::size_t k, bool best_first) const {
         if (!has_block_bounds_)
-            throw std::logic_error("Block-max search requires block bounds at construction");
+            throw std::logic_error("Block search requires block bounds at construction");
         Work work;
         TopK top(k);
         if (query.empty()) return {{}, work};
-        for (std::size_t lo = 0; lo < ids_.size(); lo += block_size) {
-            const auto block = lo / block_size;
-            const auto end = std::min(lo + block_size, ids_.size());
-            ++work.blocks_checked;
-            Score bound = 0;
-            for (const auto* term : query) {
-                bound += term->block_upper[block];
-                ++work.bound_checks;
-            }
-            if (bound < top.threshold()) {
-                ++work.blocks_skipped;
-                continue;
-            }
-            std::array<Score, block_size> scores{};
-            std::array<bool, block_size> matches{};
-            for (const auto* term : query) {
-                if (!term->block_upper[block]) continue;
-                ++work.seek_calls;
-                auto it = std::lower_bound(term->postings.begin(), term->postings.end(), lo,
-                    [](const Posting& p, std::size_t d) { return p.doc < d; });
-                for (; it != term->postings.end() && it->doc < end; ++it) {
-                    const auto offset = it->doc - lo;
-                    scores[offset] += it->impact;
-                    matches[offset] = true;
-                    ++work.posting_scores_added;
+        const auto n = (ids_.size() + block_size - 1) / block_size;
+        if (best_first) {
+            struct Entry { Score bound; std::size_t block; };
+            std::vector<Entry> order;
+            order.reserve(n);
+            for (std::size_t block = 0; block < n; ++block)
+                order.push_back({block_bound(query, block, work), block});
+            std::sort(order.begin(), order.end(), [](const Entry& a, const Entry& b) {
+                return a.bound != b.bound ? a.bound > b.bound : a.block < b.block;
+            });
+            for (std::size_t i = 0; i < n; ++i) {
+                if (order[i].bound < top.threshold()) {
+                    work.blocks_skipped += n - i;
+                    break;
                 }
+                score_block(query, order[i].block, top, work);
             }
-            for (std::size_t offset = 0; offset < end - lo; ++offset) {
-                if (matches[offset]) {
-                    ++work.candidates_scored;
-                    top.offer({ids_[lo + offset], scores[offset]});
-                }
+        } else {
+            for (std::size_t block = 0; block < n; ++block) {
+                if (block_bound(query, block, work) < top.threshold()) ++work.blocks_skipped;
+                else score_block(query, block, top, work);
             }
         }
         return {top.sorted(), work};
+    }
+
+    Result block_max(const Query& query, std::size_t k) const {
+        return block_search(query, k, false);
+    }
+
+    Result best_first(const Query& query, std::size_t k) const {
+        return block_search(query, k, true);
     }
 };
 

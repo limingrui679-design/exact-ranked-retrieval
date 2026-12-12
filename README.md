@@ -1,59 +1,40 @@
 # Exact Ranked Retrieval
 
-**Can an index skip most of the scoring work and still return exactly the same papers?** This C++17 search engine implements four ways to evaluate the same BM25 query. It comes with a searchable collection of **5,183 scientific papers**, 300 judged queries and an independent Python scorer. You can search by title keywords or a text query and see the resulting paper titles.
+Can an index skip most scoring work and still find exactly the same papers? Five C++17 execution strategies answer 300 SciFact claims against 5,183 papers. An independent Python scorer verifies every returned document ID, rank and integer BM25 score at k = 1, 10 and 100.
 
-All four implementations matched the independent scorer at every rank and integer score across **3,600 lists** (300 queries × 3 cutoffs × 4 methods). At top ten, WAND reduced posting-score additions from **4,482,392 to 324,361**. The contiguous exhaustive accumulator was nevertheless fastest on this corpus. [Deterministic results](results/summary.csv) · [Measured latency](results/latency.json)
+[**Explore the benchmark →**](https://limingrui679-design.github.io/exact-ranked-retrieval/) · [Search the corpus locally](#search-the-corpus) · [Evaluation protocol](PROTOCOL.md)
 
-## Search
+[![Two bar charts compare top-ten work and warm latency for five retrieval methods. WAND adds the fewest scores and the dense accumulator has the lowest median latency.](docs/tradeoff.png)](https://limingrui679-design.github.io/exact-ranked-retrieval/)
 
-Use a C++17 compiler, Make and Python 3.11 or later. All dependencies for searching and verification are in the language standard libraries.
+## Does block order matter?
+
+The sequential algorithm reads groups of 64 documents in ID order. The best-first variant sums each block’s maximum possible score, visits promising blocks first, and stops once the next bound falls below the current top-k threshold. Both use the same index and tie-breaking rule. Keeping blocks whose bound equals the threshold protects document-ID ties.
+
+| Top-k cutoff | Blocks skipped in ID order | Blocks skipped best first | Total block decisions |
+| ---: | ---: | ---: | ---: |
+| 1 | 11,459 | 15,603 | 24,300 |
+| 10 | 2,023 | 3,694 | 24,300 |
+| 100 | 176 | 413 | 24,300 |
+
+At k = 10, prioritising blocks eliminated **240,919 additional posting-score additions**. Its median latency was **84.9 µs** versus **76.8 µs** for sequential blocks on the benchmark host. Sorting and accessing blocks in a different order introduce work. The dense accumulator was fastest at **29.8 µs**. The timing harness rotates all five methods over twelve warm repetitions per query. [All query timings](results/latency-by-query.tsv) · [Machine and compiler](results/latency.json) · [Method totals](results/summary.csv)
+
+## How good are the results?
+
+All **4,500 ranked lists** matched the independent scorer. Against human relevance judgments, the shared result reached **0.7876 mean Recall@10** and **0.6605 mean nDCG@10**. The explorer lets you inspect each claim’s ten returned paper titles, scores and relevance annotations. [Query explorer](https://limingrui679-design.github.io/exact-ranked-retrieval/#queries) · [Per-query evaluation](results/per-query.csv)
+
+## Search the corpus
+
+A C++17 compiler, Make and Python 3.11+ run the engine. Pass any free-text query to search titles and abstracts. The web explorer displays the recorded evaluation queries.
 
 ```sh
 make build/retrieve
 python3 tools/search.py "sleep duration memory" --limit 5
+python3 tools/search.py "sleep duration memory" --method best_first --limit 5
 ```
 
-Run the client without query words to search repeatedly in a terminal. To send one query per line and return paper IDs, original titles and integer scores, use:
+Run the client without arguments for an interactive session, or pipe one query per line with `--jsonl`. The dense scorer is the default. WAND, hash accumulation and both block methods are also selectable. Only the block methods allocate the 22.1 MiB block-bound payload. Across twelve sampled queries, sending all queries through one client took 0.83 seconds per workload, versus 10.48 seconds when starting a new process each time. [Session timing protocol and trials](results/session-timing.json)
 
-```sh
-printf 'sleep duration memory\nexercise cognition\n' | python3 tools/search.py --jsonl -k 3
-```
-
-The client builds one index per process. Every query runs the dense accumulator by default. Choose another exact implementation with `--method wand`, `--method block_max` or `--method exhaustive`. Only the block method allocates per-term block maxima. For 35,734 terms and 81 blocks, the other methods avoid 2,894,454 eight-byte entries (22.1 MiB of table payload). The returned scores use lexical matches in the title and abstract.
-
-## What the engine does
-
-All four methods use the same precomputed term impacts. Each BM25 contribution is rounded to the nearest millionth and accumulated as an integer. Hits sort by descending score and then ascending external document ID. A pruning bound must preserve equal-score candidates.
-
-| Method at top ten | How it scores documents | Candidates scored | Posting scores added |
-| --- | --- | ---: | ---: |
-| Hash accumulator | Adds all matching postings into a hash table | 1,434,915 | 4,482,392 |
-| Dense accumulator | Adds the same postings into a contiguous score array | 1,434,915 | 4,482,392 |
-| WAND | Uses per-term maxima to move cursors past documents that cannot reach the heap threshold | 67,871 | 324,361 |
-| Block bounds | Sums term maxima for groups of 64 adjacent documents and skips an entire group when its bound is too low | 1,321,051 | 4,214,565 |
-
-WAND saved scoring work on every top-ten query, while also performing **1,640,432 bound checks and 1,064,816 seeks** over the workload. The block rule skipped **2,023 of 24,300** groups at top ten. At top one it skipped 11,459 groups, and at top 100 it skipped 176. Retaining more results lowers the heap threshold and leaves fewer groups eligible for pruning. [C++ implementation](src/engine.hpp) · [Per-query counters](results/per-query.csv) · [WAND paper](https://research.ibm.com/publications/efficient-query-evaluation-using-a-two-level-retrieval-process)
-
-## Ranking quality
-
-At top ten, the shared ranking achieved **0.7876 mean Recall@10** and **0.6605 mean nDCG@10** against the BEIR SciFact relevance judgments. The ten documents and their integer scores matched for all 300 queries. The first comparison measures retrieval against human judgments; the exactness audit compares algorithms against the specified scoring rule. [Top-ten paper IDs and scores](results/top10.tsv.gz) · [Independent scorer](tools/audit.py)
-
-## Latency on the benchmark host
-
-The timed run used an Apple M4 and Apple Clang 21, with a shared warm index and pre-tokenized queries. Each of four methods ran 12 times per query, rotating the order. Times below summarize the per-query medians in microseconds. The timed interval includes ranking and work-counter updates. Index construction, tokenization, and output to disk take place outside it.
-
-| Method | Median (µs) | p95 (µs) |
-| --- | ---: | ---: |
-| Hash accumulator | 633.7 | 956.3 |
-| Dense accumulator | **49.8** | **83.5** |
-| WAND | 304.4 | 1,382.7 |
-| Block bounds | 91.7 | 217.0 |
-
-The dense method wins at both the median and the 95th percentile despite adding more posting scores. For this 5,183-document index, score additions alone would have led to the wrong choice of execution strategy. [Per-query measurements](results/latency-by-query.tsv) · [Timing harness](src/timing.cpp)
-
-**End-to-end search.** A separate experiment sent 12 evenly spaced benchmark queries through the public Python client. With the same dense scorer, 12 separate invocations took 10.48 seconds per workload at the median across four runs. Sending the same queries through one process took 0.83 seconds. This includes Python startup, unpacking the corpus, building the index, looking up titles and writing JSON. The 120 document IDs and integer scores matched the independent scorer on every run. [Trial times and query IDs](results/session-timing.json)
-
-## Verify and reproduce
+## Reproduce
 
 ```sh
 make verify
@@ -61,6 +42,4 @@ make timing
 make session-timing
 ```
 
-Verification checks the data, runs adversarial and random small-corpus tests, rebuilds an exhaustive index independently in Python, and audits IDs, scores, counters and relevance metrics at k = 1, 10 and 100. The relevance file is supplied only to the evaluator. `make timing` writes fresh, machine-specific measurements under `build/timing-results/`. [Evaluation protocol](PROTOCOL.md) · [Rebuilding the data](data/README.md)
-
-The [MIT License](LICENSE) covers the code. SciFact claims and annotations are distributed under CC BY 4.0, and the paper corpus originates in S2ORC under ODC-By 1.0. The [data guide](data/README.md) credits the authors and specifies the source terms for each table.
+Verification checks corpus hashes, adversarial ties, 5,625 randomised top-k cases and all benchmark rankings against an independently built Python index. Fresh machine-specific measurements go to `build/`. Run `python3 tools/site_data.py --check` to check the interactive data against the measured tables. [Source and licensing](data/README.md) · [WAND paper](https://research.ibm.com/publications/efficient-query-evaluation-using-a-two-level-retrieval-process) · [PISA retrieval algorithms](https://github.com/pisa-engine/pisa) · [Code license](LICENSE)

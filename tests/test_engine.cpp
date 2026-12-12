@@ -24,7 +24,7 @@ void same(const std::vector<Hit>& a, const std::vector<Hit>& b) {
 
 void compare(const Index& index, const Query& query, std::size_t k) {
     const auto reference = index.exhaustive(query, k);
-    for (const auto& result : {index.dense(query,k), index.wand(query,k), index.block_max(query,k)}) {
+    for (const auto& result : {index.dense(query,k), index.wand(query,k), index.block_max(query,k), index.best_first(query,k)}) {
         same(reference.hits, result.hits);
         require(result.work.candidates_scored <= reference.work.candidates_scored,
                 "extra candidate");
@@ -72,6 +72,15 @@ void actual_skips() {
     Index index(corpus);
     auto query = index.prepare("important common rare");
     compare(index, query, 1);
+    // Move the decisive term to the last block. Priority order raises the
+    // heap threshold before the ordinary ID-order scan reaches the winner.
+    corpus[0].second = "common";
+    Index last(corpus);
+    auto delayed = last.prepare("common important");
+    auto priority = last.best_first(delayed, 1);
+    same(priority.hits, last.exhaustive(delayed, 1).hits);
+    require(priority.work.blocks_skipped > last.block_max(delayed, 1).work.blocks_skipped,
+            "priority ordering failed to skip low-bound prefix");
     auto w = index.wand(query, 1);
     auto b = index.block_max(query, 1);
     require(w.work.seek_calls > 0 && w.work.posting_scores_added < 100, "WAND missed long skip");
