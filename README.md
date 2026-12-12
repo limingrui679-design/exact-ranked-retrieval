@@ -6,6 +6,10 @@ Can an index skip most scoring work and still find exactly the same papers? Five
 
 [![Two bar charts compare top-ten work and warm latency for five retrieval methods. WAND adds the fewest scores and the dense accumulator has the lowest median latency.](docs/tradeoff.png)](https://limingrui679-design.github.io/exact-ranked-retrieval/)
 
+## Does pruning carry over to NFCorpus?
+
+On a second public benchmark, **323** judged NFCorpus questions searched **3,633** nutrition papers. The same five rankers matched the independent integer BM25 scorer on all **4,845 lists** at k = 1, 10 and 100. At k = 10, best-first blocks used 383,542 posting additions against 470,466 for sequential blocks. Mean nDCG@10 was 0.308 on this corpus. The corpus selector keeps computational cost and human relevance visible together. [Study the second collection](https://limingrui679-design.github.io/exact-ranked-retrieval/#follow-up) · [Read the reproduction protocol](PROTOCOL.md#transfer-to-nfcorpus)
+
 ## Does block order matter?
 
 The sequential algorithm reads groups of 64 documents in ID order. The best-first variant sums each block’s maximum possible score, visits promising blocks first, and stops once the next bound falls below the current top-k threshold. Both use the same index and tie-breaking rule. Keeping blocks whose bound equals the threshold protects document-ID ties.

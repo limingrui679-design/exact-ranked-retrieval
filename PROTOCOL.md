@@ -26,3 +26,15 @@ Measure end-to-end processes separately from the original in-memory ranking timi
 ## Visiting the strongest blocks first
 
 Use the same 64-document blocks and the same sum of query-term score bounds as the sequential block method. Compare visiting blocks in ID order against descending bound order, breaking equal bounds by ascending block number. Stop when the largest remaining bound is strictly below the heap threshold. Both policies pay for computing the block bounds and use identical within-block scoring. Use the full existing corpus, all 300 queries and the same three cutoffs. Compare blocks skipped, additions, ranks and scores. Retime all five methods in the same warm-index session and retain per-query medians. The elapsed times include ordering the blocks.
+
+## Transfer to NFCorpus
+
+The archive is the public [BEIR NFCorpus distribution](https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/nfcorpus.zip), originally released for [full-text retrieval from consumer questions](https://www.cl.uni-heidelberg.de/statnlpgroup/nfcorpus/). The replay checks its complete SHA-256, retains all 3,633 documents and uses only the 323 queries with test judgments. Numeric suffixes of the unique MED and PLAIN identifiers are preserved separately for documents and queries. The tokenizer, BM25 impact scale, pruning rules, block size, tie order and three cutoffs are inherited from SciFact. Graded relevance uses the archive’s judgments with unlisted pairs scored zero. Work is counted directly; this transfer does not time the new corpus.
+
+```sh
+curl -fL https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/nfcorpus.zip -o /tmp/nfcorpus.zip
+make build/retrieve
+python tools/corpus_transfer.py /tmp/nfcorpus.zip
+```
+
+[Every operating point](results/nfcorpus.csv) · [Independent reference implementation](tools/audit.py)

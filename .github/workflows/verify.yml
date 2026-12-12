@@ -14,6 +14,10 @@ jobs:
       - run: make verify PYTHON=python
       - run: make build/timing
       - run: make sanitize
+      - name: Replay held-out NFCorpus with unchanged BM25 settings
+        run: |
+          curl --fail --location --retry 3 --max-time 180 https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/nfcorpus.zip -o "$RUNNER_TEMP/nfcorpus.zip"
+          python tools/corpus_transfer.py "$RUNNER_TEMP/nfcorpus.zip"
       - name: Reconstruct from the source archive
         if: github.event_name == 'workflow_dispatch'
         run: python tools/prepare.py --fetch

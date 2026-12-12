@@ -7,7 +7,7 @@
     <title>Exact Ranked Retrieval · SciFact benchmark</title>
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
-  </head>
+  <link rel="stylesheet" href="follow-up.css"><script defer src="follow-up.js"></script></head>
   <body>
     <a href="#main" class="skip">Skip to results</a>
     <header>
@@ -15,7 +15,7 @@
         ><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Exact
         Ranked Retrieval</a
       >
-      <nav>
+      <nav><a href="#follow-up">Cross-corpus replay</a>
         <a href="#queries">Query explorer</a
         ><a href="https://github.com/limingrui679-design/exact-ranked-retrieval"
           >GitHub ↗</a
@@ -63,6 +63,11 @@
         <div><b>300</b><span>Judged claims</span></div>
         <div><b>4,500</b><span>Rankings verified</span></div>
       </div>
+      <section id="follow-up" class="case-replay" aria-labelledby="follow-up-title">
+        <div class="case-story"><p class="case-label">Cross-corpus replay</p><h2 id="follow-up-title">Does pruning transfer to short queries?</h2><p>Switch from SciFact claims to NFCorpus nutrition questions. Each strategy sees the same query, documents and scoring function within the selected corpus.</p>
+          <div class="case-controls"><label>Corpus<select data-control="corpus"><option>NFCorpus</option><option>SciFact</option></select></label><label>Retrieve<select data-control="retrieve"><option>10</option><option>1</option><option>100</option></select></label></div><p class="case-links"><a href="corpus-comparison.json">Download comparison</a> · <a href="https://github.com/limingrui679-design/exact-ranked-retrieval/blob/main/tools/corpus_transfer.py">Inspect validation</a></p></div>
+        <div class="case-reading" aria-live="polite"><strong class="case-unit">Loading comparison…</strong><div class="case-bars"></div><p class="case-result"></p><p class="case-method"></p></div>
+      </section>
       <section class="latency">
         <div>
           <p class="label">WARM INDEX / TOP TEN</p>

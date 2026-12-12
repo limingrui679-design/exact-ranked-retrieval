@@ -1,0 +1,66 @@
+{
+  "NFCorpus": {
+    "1": {
+      "queries": 323,
+      "documents": 3633,
+      "ndcg": 0.41486068,
+      "exhaustive": 645585,
+      "dense": 645585,
+      "wand": 26728,
+      "block_max": 266612,
+      "best_first": 186334
+    },
+    "10": {
+      "queries": 323,
+      "documents": 3633,
+      "ndcg": 0.3080566,
+      "exhaustive": 645585,
+      "dense": 645585,
+      "wand": 104469,
+      "block_max": 470466,
+      "best_first": 383542
+    },
+    "100": {
+      "queries": 323,
+      "documents": 3633,
+      "ndcg": 0.26679803,
+      "exhaustive": 645585,
+      "dense": 645585,
+      "wand": 312872,
+      "block_max": 625973,
+      "best_first": 588830
+    }
+  },
+  "SciFact": {
+    "1": {
+      "queries": 300,
+      "documents": 5183,
+      "ndcg": 0.53333333,
+      "exhaustive": 4482392,
+      "dense": 4482392,
+      "wand": 62209,
+      "block_max": 2595116,
+      "best_first": 1862102
+    },
+    "10": {
+      "queries": 300,
+      "documents": 5183,
+      "ndcg": 0.66046415,
+      "exhaustive": 4482392,
+      "dense": 4482392,
+      "wand": 324361,
+      "block_max": 4214565,
+      "best_first": 3973646
+    },
+    "100": {
+      "queries": 300,
+      "documents": 5183,
+      "ndcg": 0.68335347,
+      "exhaustive": 4482392,
+      "dense": 4482392,
+      "wand": 1219097,
+      "block_max": 4464005,
+      "best_first": 4436503
+    }
+  }
+}
