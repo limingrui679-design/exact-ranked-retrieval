@@ -57,7 +57,43 @@ struct Posting { std::size_t doc; Score impact; };
 struct Term {
     std::vector<Posting> postings;
     Score upper = 0;
+    using Occupied = std::pair<std::size_t, Score>;
     std::vector<Score> block_upper;
+    std::vector<Occupied> sparse_upper;
+
+    // The posting list is in internal document order. A missing block contains
+    // no positive impact, so both layouts return exactly the same upper bound.
+    void build_bounds(std::size_t block_size, std::size_t blocks, bool adaptive) {
+        std::size_t occupied = 0, last = blocks;
+        for (const auto& p : postings) {
+            const auto block = p.doc / block_size;
+            if (block != last) ++occupied;
+            last = block;
+        }
+        if (adaptive && occupied * sizeof(Occupied) < blocks * sizeof(Score)) {
+            sparse_upper.reserve(occupied);
+            for (const auto& p : postings) {
+                const auto block = p.doc / block_size;
+                if (sparse_upper.empty() || sparse_upper.back().first != block)
+                    sparse_upper.emplace_back(block, p.impact);
+                else
+                    sparse_upper.back().second = std::max(sparse_upper.back().second, p.impact);
+            }
+        } else {
+            block_upper.assign(blocks, 0);
+            for (const auto& p : postings) {
+                auto& maximum = block_upper[p.doc / block_size];
+                maximum = std::max(maximum, p.impact);
+            }
+        }
+    }
+
+    Score bound(std::size_t block) const {
+        if (!block_upper.empty()) return block_upper[block];
+        auto it = std::lower_bound(sparse_upper.begin(), sparse_upper.end(), block,
+            [](const Occupied& item, std::size_t key) { return item.first < key; });
+        return it != sparse_upper.end() && it->first == block ? it->second : 0;
+    }
 };
 using Query = std::vector<const Term*>;
 
@@ -101,6 +137,19 @@ public:
     }
 };
 
+enum class BoundLayout { adaptive, dense };
+
+struct BoundStorage {
+    std::size_t terms{}, blocks{}, sparse_terms{}, dense_slots{}, sparse_pairs{};
+    std::uint64_t payload_bytes() const {
+        return std::uint64_t(dense_slots) * sizeof(Score) +
+               std::uint64_t(sparse_pairs) * sizeof(Term::Occupied);
+    }
+    std::uint64_t dense_bytes() const {
+        return std::uint64_t(terms) * blocks * sizeof(Score);
+    }
+};
+
 class Index {
     static constexpr std::size_t block_size = 64;
     std::vector<Id> ids_;
@@ -120,7 +169,8 @@ class Index {
     };
 
 public:
-    explicit Index(std::vector<Record> docs, bool build_block_bounds = true)
+    explicit Index(std::vector<Record> docs, bool build_block_bounds = true,
+                   BoundLayout layout = BoundLayout::adaptive)
         : has_block_bounds_(build_block_bounds) {
         if (docs.empty()) throw std::invalid_argument("Empty corpus");
         std::sort(docs.begin(), docs.end(),
@@ -146,23 +196,33 @@ public:
         for (auto& [word, term] : terms_) {
             auto df = term.postings.size();
             double idf = std::log1p((docs.size() - df + 0.5) / (df + 0.5));
-            if (has_block_bounds_) term.block_upper.assign(blocks, 0);
             for (auto& posting : term.postings) {
                 double tf = static_cast<double>(posting.impact);
                 double norm = 1 - b + b * lengths[posting.doc] / mean_length;
                 double impact = 1e6 * idf * tf * (k1 + 1) / (tf + k1 * norm);
                 posting.impact = static_cast<Score>(std::floor(impact + 0.5));
                 term.upper = std::max(term.upper, posting.impact);
-                if (has_block_bounds_) {
-                    auto& bound = term.block_upper[posting.doc / block_size];
-                    bound = std::max(bound, posting.impact);
-                }
             }
             // DF above counts the complete corpus. A rounded zero impact can
             // then be discarded because this engine retains strictly positive hits.
             term.postings.erase(std::remove_if(term.postings.begin(), term.postings.end(),
                 [](const Posting& p) { return p.impact == 0; }), term.postings.end());
+            if (has_block_bounds_)
+                term.build_bounds(block_size, blocks, layout == BoundLayout::adaptive);
         }
+    }
+
+    BoundStorage storage() const {
+        BoundStorage s;
+        s.terms = terms_.size();
+        s.blocks = (ids_.size() + block_size - 1) / block_size;
+        for (const auto& entry : terms_) {
+            const auto& term = entry.second;
+            s.sparse_terms += has_block_bounds_ && term.block_upper.empty();
+            s.dense_slots += term.block_upper.size();
+            s.sparse_pairs += term.sparse_upper.size();
+        }
+        return s;
     }
 
     Query prepare(const std::string& text) const {
@@ -258,7 +318,7 @@ private:
         Score bound = 0;
         ++work.blocks_checked;
         for (const auto* term : query) {
-            bound += term->block_upper[block];
+            bound += term->bound(block);
             ++work.bound_checks;
         }
         return bound;
@@ -270,7 +330,7 @@ private:
         std::array<Score, block_size> scores{};
         std::array<bool, block_size> matches{};
         for (const auto* term : query) {
-            if (!term->block_upper[block]) continue;
+            if (!term->bound(block)) continue;
             ++work.seek_calls;
             auto it = std::lower_bound(term->postings.begin(), term->postings.end(), lo,
                 [](const Posting& p, std::size_t d) { return p.doc < d; });

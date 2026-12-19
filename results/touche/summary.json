@@ -1,0 +1,68 @@
+{
+  "archive_sha256": "1a706ed9c03ecc75cf012495bd8e37b761f7b0350a939910d0f54862e26fc601",
+  "run": {
+    "documents": 382545,
+    "tokens": 115861481,
+    "storage": {
+      "terms": 423626,
+      "blocks": 5978,
+      "sparse_terms": 422206,
+      "dense_slots": 8488760,
+      "sparse_pairs": 11070973,
+      "payload_bytes": 245045648,
+      "dense_bytes": 20259489824
+    },
+    "exact_lists": 490,
+    "added": {
+      "question": {
+        "exhaustive": 29597579,
+        "dense": 29597579,
+        "wand": 297262,
+        "block_max": 2043174,
+        "best_first": 655400
+      },
+      "with_description": {
+        "exhaustive": 158023002,
+        "dense": 158023002,
+        "wand": 10870612,
+        "block_max": 137565121,
+        "best_first": 127314369
+      }
+    }
+  },
+  "quality": {
+    "topics": 49,
+    "grades": [
+      1282,
+      296,
+      636
+    ],
+    "cutoff": 10,
+    "mean_overlap": 2.224489796,
+    "delta": -0.07679302,
+    "paired_interval": [
+      -0.135948698,
+      -0.019091544
+    ],
+    "wins": 16,
+    "losses": 32,
+    "completion_range": [
+      -0.551570329,
+      0.586763361
+    ],
+    "wins_under_all_completions": 1,
+    "losses_under_all_completions": 0,
+    "question": {
+      "ndcg": 0.359668129,
+      "linear": 0.36432445,
+      "recall": 0.223465697,
+      "judged": 212
+    },
+    "with_description": {
+      "ndcg": 0.282875109,
+      "linear": 0.281874759,
+      "recall": 0.174122571,
+      "judged": 132
+    }
+  }
+}

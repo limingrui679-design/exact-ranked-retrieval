@@ -32,9 +32,9 @@ int main(int argc, char** argv) {
     try {
         const std::string usage =
             "Usage: retrieve --docs docs.tsv --queries queries.tsv --k 10 "
-            "--rankings rankings.tsv --work work.tsv\n"
+            "--rankings rankings.tsv --work work.tsv [--storage storage.tsv]\n"
             "Or: retrieve --docs docs.tsv --serve dense --k 10";
-        if (argc != 11 && argc != 7) throw std::invalid_argument(usage);
+        if (argc != 11 && argc != 7 && argc != 13) throw std::invalid_argument(usage);
         std::map<std::string, std::string> args;
         for (int i = 1; i < argc; i += 2) {
             if (!args.emplace(argv[i], argv[i + 1]).second) throw std::invalid_argument(usage);
@@ -54,7 +54,18 @@ int main(int argc, char** argv) {
         for (const auto* key : {"--queries", "--rankings", "--work"})
             if (!args.count(key)) throw std::invalid_argument(usage);
 
+        if (argc == 13 && !args.count("--storage")) throw std::invalid_argument(usage);
         const retrieval::Index index(retrieval::read_tsv(args.at("--docs")));
+        if (args.count("--storage")) {
+            const auto s = index.storage();
+            std::ofstream storage(args.at("--storage"));
+            storage << "terms\tblocks\tsparse_terms\tdense_slots\tsparse_pairs\tpayload_bytes\tdense_bytes\n"
+                    << s.terms << '\t' << s.blocks << '\t' << s.sparse_terms << '\t'
+                    << s.dense_slots << '\t' << s.sparse_pairs << '\t' << s.payload_bytes()
+                    << '\t' << s.dense_bytes() << '\n';
+            storage.close();
+            if (!storage) throw std::runtime_error("Cannot write bound storage summary");
+        }
         const auto queries = retrieval::read_tsv(args.at("--queries"));
         std::ofstream rankings(args.at("--rankings"));
         std::ofstream work(args.at("--work"));

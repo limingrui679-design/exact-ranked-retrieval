@@ -38,3 +38,9 @@ python tools/corpus_transfer.py /tmp/nfcorpus.zip
 ```
 
 [Every operating point](results/nfcorpus.csv) · [Independent reference implementation](tools/audit.py)
+
+## Sparse block storage and Touché
+
+The native index can represent the maximum term impact per block as a dense row or as sorted positive entries. It selects the smaller payload per term and breaks size ties in favour of the dense row. The new C++ tests force the original dense representation on the same documents and check every block maximum, top-k results and work counters. Add `--storage path.tsv` to the native batch command to record representation sizes. The published timing runs and the original web demo retain their historical configurations.
+
+The [Touché transfer](results/touche/README.md) uses the full v2 archive and a fixed cutoff of ten for five methods. It compares the question with a second query that appends the supplied description. A paired topic bootstrap uses the published judgments. A separate sensitivity analysis permits each unjudged topic–argument pair to receive a consistent grade in both rankings. It computes sharp bounds and the smallest number of hypothetical positives able to reverse the observed ordering.

@@ -111,10 +111,62 @@ void random_corpora() {
     }
 }
 
+void sparse_bounds() {
+    std::mt19937 rng(3107);
+    for (const int blocks : {3, 4, 7, 16, 53}) {
+        std::vector<Record> docs;
+        for (int i = 0; i < blocks * 64 - 11; ++i) {
+            std::string text = "common";
+            if (i / 64 < blocks/2) text += " half";
+            if (i == 0 || i == 42 || i == 63 || i == blocks*64 - 12)
+                text += i == 42 ? " edge edge edge" : " edge";
+            text += " " + std::to_string(rng() % 500);
+            docs.emplace_back(41 * i + 1, text);
+        }
+        std::shuffle(docs.begin(), docs.end(), rng);
+        Index adapt(docs), dense(docs, true, retrieval::BoundLayout::dense);
+        const auto stored = adapt.storage();
+        require(stored.sparse_terms > 0 && stored.dense_slots > 0, "expected both layouts");
+        require(stored.payload_bytes() < dense.storage().payload_bytes(), "no memory saving");
+        require(stored.dense_bytes() == dense.storage().payload_bytes(), "wrong dense reference");
+        std::string all = "common half edge";
+        for (int j = 0; j < 500; ++j) all += " " + std::to_string(j);
+        for (const auto* term : adapt.prepare(all)) {
+            std::vector<retrieval::Score> expected(blocks);
+            for (const auto& p : term->postings)
+                expected[p.doc / 64] = std::max(expected[p.doc / 64], p.impact);
+            const auto count = std::count_if(expected.begin(), expected.end(), [](auto x){ return x>0; });
+            const bool sparse = count * sizeof(retrieval::Term::Occupied) <
+                                expected.size() * sizeof(retrieval::Score);
+            require(term->block_upper.empty() == sparse, "wrong layout at density boundary");
+            for (std::size_t j = 0; j < expected.size(); ++j)
+                require(expected[j] == term->bound(j), "bound differs from actual maximum");
+        }
+        for (int j = 0; j < 31; ++j) {
+            auto text = std::to_string(rng()%500) + (j%2 ? " edge half" : " common edge");
+            const auto a = adapt.prepare(text), b = dense.prepare(text);
+            for (const auto k : {1,10,100}) {
+                compare(adapt, a, k);
+                for (const bool first : {false,true}) {
+                    auto l = adapt.block_search(a, k, first), r = dense.block_search(b, k, first);
+                    same(l.hits, r.hits);
+                    require(l.work.blocks_skipped == r.work.blocks_skipped &&
+                            l.work.posting_scores_added == r.work.posting_scores_added &&
+                            l.work.bound_checks == r.work.bound_checks &&
+                            l.work.candidates_scored == r.work.candidates_scored &&
+                            l.work.blocks_checked == r.work.blocks_checked &&
+                            l.work.seek_calls == r.work.seek_calls, "dense vs adaptive work");
+                }
+            }
+        }
+    }
+}
+
 void search_index_layouts() {
     std::vector<Record> docs{{7, "sleep memory"}, {12, "memory"}, {30, "sleep"}};
     Index complete(docs);
     Index compact(docs, false);
+    require(compact.storage().payload_bytes() == 0, "lean index stores bounds");
     auto all = complete.prepare("memory sleep");
     auto lean = compact.prepare("memory sleep");
     for (const auto* term : lean) require(term->block_upper.empty(), "unused block bounds allocated");
@@ -135,6 +187,7 @@ int main() {
     try {
         boundaries();
         actual_skips();
+        sparse_bounds();
         search_index_layouts();
         random_corpora();
         std::cout << "Boundary, admissible-pruning and 5,625 seeded random top-k comparisons passed.\n";
