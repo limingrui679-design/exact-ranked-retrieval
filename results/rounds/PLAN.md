@@ -1,0 +1,11 @@
+# When do later judgments change a retrieval comparison?
+
+Use each of the first four TREC-COVID document releases separately. Rank the original topics twice on their own release, once with query keywords, once with the question appended. Keep the established tokenizer, BM25 parameters, ID tie rule and depth ten. Neither arm trains on judgments. Use one record per metadata UID, preferring the longest tokenized title and abstract and breaking ties by ascending normalized text. Compare with the first metadata row per UID as a sensitivity check.
+
+Check every one of the five native methods against a separate exhaustive accumulator before using relevance data. Pair NIST's cumulative and chronological judgments for the **same release**. Count absent IDs, repeated IDs, incompatible labels and missing ranks explicitly. Never infer that a missing grade is an explicit zero. The reported point score gives it zero credit.
+
+For each release report the mean paired change in nDCG@10 (question appended minus keywords), first with contemporaneous grades and then with the enlarged pool. Count strict winner reversals separately from ties. Report the original 30 topics separately and retain all topic results. The releases overlap, so do not pool them as independent experiments.
+
+A second question concerns allocating a review budget. Before looking at later grades, order unjudged pairs by the absolute difference of the two rank discounts. Compare a queue ordered by best rank and a uniform sample in expectation at 10%, 25% (primary), 50% and 100% of the missing union. Break ties by topic then UID. With gains 0, 1 and 3, the interval width for the raw discounted gain difference is additive. Report the fraction of this width removed under full response and the fraction retired by judgments actually found in the extended pool. Also report observed absolute gain recovered, counts of new judgments and residual unknowns. Missing pairs stay in the queue even when never assessed. Topic-specific ideal gains can change, so the queue objective is separate from nDCG.
+
+This is a retrospective study of public rankings and assessor coverage. No historical systems are being re-evaluated. Sources are [NIST](https://ir.nist.gov/trec-covid/data.html) and [AllenAI](https://github.com/allenai/cord19).

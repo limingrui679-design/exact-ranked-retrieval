@@ -1,0 +1,32 @@
+name: Rebuild four fixed retrieval releases
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/rounds.yml
+      - src/**
+      - tools/round_*.py
+      - tools/audit.py
+      - tools/prepare.py
+      - tools/touche.py
+      - results/rounds/**
+permissions:
+  contents: read
+jobs:
+  round-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check the archived scores and rebuild every native and exhaustive run
+        run: |
+          make build/retrieve
+          python -u -m tools.round_source "$RUNNER_TEMP/rounds" --download
+          python -m tools.round_analysis
+          python -m tools.round_reference

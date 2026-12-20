@@ -44,3 +44,7 @@ python tools/corpus_transfer.py /tmp/nfcorpus.zip
 The native index can represent the maximum term impact per block as a dense row or as sorted positive entries. It selects the smaller payload per term and breaks size ties in favour of the dense row. The new C++ tests force the original dense representation on the same documents and check every block maximum, top-k results and work counters. Add `--storage path.tsv` to the native batch command to record representation sizes. The published timing runs and the original web demo retain their historical configurations.
 
 The [Touché transfer](results/touche/README.md) uses the full v2 archive and a fixed cutoff of ten for five methods. It compares the question with a second query that appends the supplied description. A paired topic bootstrap uses the published judgments. A separate sensitivity analysis permits each unjudged topic–argument pair to receive a consistent grade in both rankings. It computes sharp bounds and the smallest number of hypothetical positives able to reverse the observed ordering.
+
+## Fixed rankings across two judgment pools
+
+[Four TREC-COVID releases](results/rounds/README.md) add actual later assessments to the earlier counterfactual stress test. Each release has a matched pair of judgment files, identical input texts within each arm, a second document resolution rule and a review queue that cannot use later grades. The [design](results/rounds/PLAN.md) defines the comparison and the 25% primary budget.

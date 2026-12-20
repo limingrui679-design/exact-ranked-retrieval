@@ -19,6 +19,12 @@ Can an index skip most scoring work and still find exactly the same papers? Five
 
 [![Two bar charts compare top-ten work and warm latency for five retrieval methods. WAND adds the fewest scores and the dense accumulator has the lowest median latency.](docs/tradeoff.png)](https://limingrui679-design.github.io/exact-ranked-retrieval/)
 
+## Do later human judgments change which query wins?
+
+Across four fixed releases of TREC-COVID, later assessments reversed **six topic comparisons** between keywords and keywords plus the question. Three new winners survived every possible assignment of the remaining grades. On topic 26 in round 4, the expanded query went from a 0.280 lead to a 0.195 deficit in nDCG@10. Both rankings stayed fixed.
+
+[Replay the changes by rank](https://limingrui679-design.github.io/exact-ranked-retrieval/rounds.html) · [Check the 3,000 exact lists and review budgets](results/rounds/README.md)
+
 ## Could missing judgments change which query wins?
 
 On **382,545 Touché arguments**, five rankers matched an independent scorer on every one of 490 top-ten lists. A new per-term choice of sparse or dense bounds cut the block-maxima payload from a theoretical 18.87 GiB to 233.69 MiB.

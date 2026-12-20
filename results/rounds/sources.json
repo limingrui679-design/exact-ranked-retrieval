@@ -1,0 +1,102 @@
+{
+  "metadata1.csv": {
+    "url": "https://ai2-semanticscholar-cord-19.s3-us-west-2.amazonaws.com/2020-04-10/metadata.csv",
+    "bytes": 77323567,
+    "sha256": "b78a28689c860b4393c879a24b48e7fcf47c6d435200a0b54b1c0de7e7af4486"
+  },
+  "topics-rnd1.xml": {
+    "url": "https://ir.nist.gov/trec-covid/data/topics-rnd1.xml",
+    "bytes": 10348,
+    "sha256": "ba5bf4914dc9f69457eb722577d00196535e6f5595ef47f9d20a02efb9280810"
+  },
+  "docids-rnd1.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/docids-rnd1.txt",
+    "bytes": 459972,
+    "sha256": "098c1a7d5075dacd9fe475982f02fe5ce8ca3eb6d9b8bc255ab13ada57af14e1"
+  },
+  "qrels-covid_d1_j0.5-1.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d1_j0.5-1.txt",
+    "bytes": 141419,
+    "sha256": "dff92d8a9a7165abeb9d5a70fa4f282c89c03d60e46bd5f472c9b31b89a2cb6d"
+  },
+  "qrels-covid_d1_j0.5-5.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d1_j0.5-5.txt",
+    "bytes": 360831,
+    "sha256": "84f608d302d07df206243b051e52ea0592a09ef0413cf56a12b77c9a30d022f5"
+  },
+  "metadata2.csv": {
+    "url": "https://ai2-semanticscholar-cord-19.s3-us-west-2.amazonaws.com/2020-05-01/metadata.csv",
+    "bytes": 89290114,
+    "sha256": "acf1aa6c5983503f64791b9647a6e05b792a3ba778e9f0a1dc805061bb9cdb34"
+  },
+  "topics-rnd2.xml": {
+    "url": "https://ir.nist.gov/trec-covid/data/topics-rnd2.xml",
+    "bytes": 12291,
+    "sha256": "e9cb9494e5eed54a9ed1452acd5ae876abd8fc193e48628e2638523fa3bceed2"
+  },
+  "docids-rnd2.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/docids-rnd2.txt",
+    "bytes": 538659,
+    "sha256": "5ee885658a6a93a0f6aae4d1141ba55681db5403dcc7b5dcb8637a444998eadf"
+  },
+  "qrels-covid_d2_j0.5-2.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d2_j0.5-2.txt",
+    "bytes": 342026,
+    "sha256": "3e9abb4ae747509a318303b4984ea247aea33877fc7e35ae40fd76fe69047452"
+  },
+  "qrels-covid_d2_j0.5-5.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d2_j0.5-5.txt",
+    "bytes": 531816,
+    "sha256": "8731bf9e08ef09d12e5cc4155f16775841a1cb43fd2841ac2152d821d4f827df"
+  },
+  "metadata3.csv": {
+    "url": "https://ai2-semanticscholar-cord-19.s3-us-west-2.amazonaws.com/2020-05-19/metadata.csv",
+    "bytes": 189687667,
+    "sha256": "22ada1ce97c1a2783d1af2e89e7ed07ae20b332e0e404d35247ad0c1ed25d8ac"
+  },
+  "topics-rnd3.xml": {
+    "url": "https://ir.nist.gov/trec-covid/data/topics-rnd3.xml",
+    "bytes": 14271,
+    "sha256": "13aa664c148d9cbce6202434327314554010817624ce12ed4c1d4457b7d56b78"
+  },
+  "docids-rnd3.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/docids-rnd3.txt",
+    "bytes": 1156428,
+    "sha256": "58b1829be1915f12b0645cd6a4685b2854c00d5e1f7fdd551bf8b9c93e4a35ea"
+  },
+  "qrels-covid_d3_j0.5-3.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d3_j0.5-3.txt",
+    "bytes": 546479,
+    "sha256": "834ecf5c5d841f5ad6ae0e78819070eee31e89ad2adaabccac9f149d84e0802e"
+  },
+  "qrels-covid_d3_j0.5-5.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d3_j0.5-5.txt",
+    "bytes": 766516,
+    "sha256": "994723b462e577e740fcef053416632ff67b77dd34ce64f5fc06a20a26b04c14"
+  },
+  "metadata4.csv": {
+    "url": "https://ai2-semanticscholar-cord-19.s3-us-west-2.amazonaws.com/2020-06-19/metadata.csv",
+    "bytes": 228730850,
+    "sha256": "99b0bcd0e49b66327430bfce724ee2499fb3d9e09c97c801d2195c84f64f9306"
+  },
+  "topics-rnd4.xml": {
+    "url": "https://ir.nist.gov/trec-covid/data/topics-rnd4.xml",
+    "bytes": 16327,
+    "sha256": "ae1c27b73b0d2fd4135149e50547e8a9680053489021be1ac9a5a9265c3b84cb"
+  },
+  "docids-rnd4.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/docids-rnd4.txt",
+    "bytes": 1420353,
+    "sha256": "6772a4d083fb163074c5bbbc541aea96217f623538ada8bd2a57c52a2c2612f2"
+  },
+  "qrels-covid_d4_j0.5-4.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d4_j0.5-4.txt",
+    "bytes": 763591,
+    "sha256": "28620eb343d0fc3382b1f54fd9f65b49aeb26d3ddd88aa8852adb1ec6ff9ec97"
+  },
+  "qrels-covid_d4_j0.5-5.txt": {
+    "url": "https://ir.nist.gov/trec-covid/data/qrels-covid_d4_j0.5-5.txt",
+    "bytes": 975838,
+    "sha256": "3d327c9487f748524173138513758f2f428cf02ac589fb192edd9a1ff6d6dd47"
+  }
+}

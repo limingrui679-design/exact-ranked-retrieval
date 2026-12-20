@@ -21,6 +21,8 @@ verify: build/retrieve build/test-engine
 	$(PYTHON) tools/prepare.py
 	$(PYTHON) tools/audit.py --engine build/retrieve
 	$(PYTHON) tools/site_data.py --check
+	$(PYTHON) -m tools.round_analysis
+	$(PYTHON) -m tools.round_reference
 
 timing: build/timing
 	$(PYTHON) tools/latency.py --compiler "$(CXX)"
