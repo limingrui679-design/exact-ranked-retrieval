@@ -30,7 +30,7 @@ function drawRank(list, arm, sel) {
           (index === sel) +
           '" data-slot="' +
           index +
-          '" aria-label="' +
+          '" aria-description="' +
           queryArms[arm] +
           ", rank " +
           (i + 1) +

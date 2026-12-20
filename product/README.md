@@ -6,6 +6,14 @@ Run a query across five exact rankers. Inspect the score contributions and the w
 
 [![Paper search · desktop screenshot](screens/desktop.png)](https://ranked-retrieval.limingrui2.chatgpt.site/#papers)
 
+## [Which judgments reverse the ranking?](https://ranked-retrieval.limingrui2.chatgpt.site/?view=papers&case=4&count=3#papers)
+
+In TREC-COVID round 4, adding relevance judgments reversed the winner on topic 26. Only five of the 20 possible triples of new judgments could settle the result on their own. Change the review budget to see when the evidence becomes decisive.
+
+[![Interactive comparison](screens/decision.png)](https://ranked-retrieval.limingrui2.chatgpt.site/?view=papers&case=4&count=3#papers)
+
+[Method, source records and replication](decisions/README.md)
+
 ## Try it
 
 Search for `sleep duration memory` in SciFact. Inspect a hit and sum its term scores, then follow a block bound and the current top-k threshold. Switch to NFCorpus to see whether the work saved by a ranker carries over.
