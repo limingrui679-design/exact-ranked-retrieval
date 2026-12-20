@@ -25,6 +25,15 @@ const entry =
           errors.push(m.text());
       });
       await page.goto(entry, { waitUntil: "networkidle" });
+      const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+      A.match(icon, /^data:image\/svg\+xml,/);
+      const iconLoaded = await page.evaluate(async (uri) => {
+        const image = new Image();
+        image.src = uri;
+        await image.decode();
+        return image.naturalWidth > 0;
+      }, icon);
+      A.equal(iconLoaded, true);
       const verdict = await compare(page);
       A.deepEqual(errors, []);
       console.log(JSON.stringify({ width, ...verdict, errors }));

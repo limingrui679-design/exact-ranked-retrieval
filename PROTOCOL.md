@@ -37,6 +37,8 @@ make build/retrieve
 python tools/corpus_transfer.py /tmp/nfcorpus.zip
 ```
 
+For an automatic replay, run `python tools/corpus_transfer.py --fetch`. A connection timeout or an unavailable UKP archive triggers a fallback to BEIR's pinned [documents and queries](https://huggingface.co/datasets/BeIR/nfcorpus/tree/e28763e68d85db0fa71652ba3c4afabf8c5b3bb7) and [test judgments](https://huggingface.co/datasets/BeIR/nfcorpus-qrels/tree/a451b3b26d3ae1358f259c1a3a4dd61fcea35a65). Run `python tools/corpus_transfer.py --mirror` to check that route explicitly. Both paths verify [the same three uncompressed file digests](tools/nfcorpus_source.py) before the rankers run. A checksum mismatch stops the replay.
+
 [Every operating point](results/nfcorpus.csv) · [Independent reference implementation](tools/audit.py)
 
 ## Sparse block storage and Touché
